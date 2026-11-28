@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '$lib/button.svelte';
 	import ImageModal from '$lib/image-modal.svelte';
+	import LiquidSelect, { type LiquidSelectOption } from '$lib/liquid-select.svelte';
 	import {
 		fetchCommunityShuttles,
 		getCommunityShuttles,
@@ -33,6 +34,22 @@
 	let selectedSize = $state('all');
 	let selectedTag = $state('all');
 	let sortBy = $state<'likes-desc' | 'date-desc' | 'date-asc' | 'name-asc' | 'name-desc'>('likes-desc');
+
+	const sizeFilterOptions: LiquidSelectOption[] = [
+		{ value: 'all', label: 'Все размеры' },
+		{ value: 'micro', label: 'Микро' },
+		{ value: 'small', label: 'Малый' },
+		{ value: 'medium', label: 'Средний' },
+		{ value: 'large', label: 'Крупный' }
+	];
+
+	const gallerySortOptions = $derived<LiquidSelectOption[]>([
+		...(activeTab === 'community' ? [{ value: 'likes-desc', label: 'По популярности' }] : []),
+		{ value: 'date-desc', label: 'Сначала новые' },
+		{ value: 'date-asc', label: 'Сначала старые' },
+		{ value: 'name-asc', label: 'По имени (А-Я)' },
+		{ value: 'name-desc', label: 'По имени (Я-А)' }
+	]);
 
 	let previewImage = $state<{ src: string; alt: string } | null>(null);
 	let copiedId = $state<string | null>(null);
@@ -345,7 +362,7 @@
 				await refreshCommunity();
 				showToast('Публикация удалена из общественной галереи');
 			} catch (e: any) {
-				showToast(`⚠️ ${e?.message || 'Не удалось удалить публикацию'}`);
+				showToast(e?.message || 'Не удалось удалить публикацию');
 			}
 		}
 	}
@@ -391,7 +408,7 @@
 			publishTarget = null;
 			activeTab = 'community';
 			await refreshCommunity();
-			showToast('✨ Шаттл успешно опубликован для всех!');
+			showToast('Шаттл опубликован для всех');
 		} catch (e: any) {
 			publishError = e?.message || 'Не удалось опубликовать шаттл в общественную галерею';
 		} finally {
@@ -462,10 +479,6 @@
 	<!-- Top Bar -->
 	<div class="gallery-header">
 		<div class="header-titles">
-			<div class="header-badge">
-				<span>🛰️</span>
-				<span>Верфь Сообщества</span>
-			</div>
 			<h1 class="gallery-title">Галерея шаттлов</h1>
 			<p class="gallery-subtitle">
 				Коллекция космических судов Space Station 14: исследуйте работы сообщества, делитесь своими проектами, загружайте карты и редактируйте их в один клик.
@@ -474,7 +487,7 @@
 
 		<div class="header-actions">
 			<button class="btn-import" onclick={() => (showImportModal = true)} title="Импортировать шаттл по ссылке">
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
 					<polyline points="7 10 12 15 17 10"></polyline>
 					<line x1="12" y1="15" x2="12" y2="3"></line>
@@ -482,14 +495,19 @@
 				Импорт по ссылке
 			</button>
 			<a href={resolve('/editor')} class="btn-create">
-				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+				<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<line x1="12" y1="5" x2="12" y2="19"></line>
 					<line x1="5" y1="12" x2="19" y2="12"></line>
 				</svg>
 				Создать в редакторе
 			</a>
 			<a href={resolve('/')} class="btn-catalog">
-				<span>📚</span>
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<rect x="3" y="3" width="7" height="7" rx="1.5" />
+					<rect x="14" y="3" width="7" height="7" rx="1.5" />
+					<rect x="14" y="14" width="7" height="7" rx="1.5" />
+					<rect x="3" y="14" width="7" height="7" rx="1.5" />
+				</svg>
 				Каталог
 			</a>
 		</div>
@@ -504,7 +522,11 @@
 				sortBy = 'likes-desc';
 			}}
 		>
-			<span class="tab-icon">🌐</span>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="12" cy="12" r="10" />
+				<path d="M2 12h20" />
+				<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+			</svg>
 			<span class="tab-text">Общественная галерея</span>
 			<span class="tab-count">{communityList.length}</span>
 		</button>
@@ -516,7 +538,10 @@
 				sortBy = 'date-desc';
 			}}
 		>
-			<span class="tab-icon">👤</span>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+				<circle cx="12" cy="7" r="4" />
+			</svg>
 			<span class="tab-text">Моя галерея</span>
 			<span class="tab-count">{personalList.length}</span>
 		</button>
@@ -543,23 +568,23 @@
 		</div>
 
 		<div class="filter-group">
-			<select bind:value={selectedSize} class="select-control">
-				<option value="all">Все размеры</option>
-				<option value="micro">Микро</option>
-				<option value="small">Малый</option>
-				<option value="medium">Средний</option>
-				<option value="large">Крупный</option>
-			</select>
+			<LiquidSelect
+				variant="pill"
+				align="right"
+				ariaLabel="Фильтр по размеру"
+				options={sizeFilterOptions}
+				bind:value={selectedSize}
+				className="gallery-select-wrap"
+			/>
 
-			<select bind:value={sortBy} class="select-control">
-				{#if activeTab === 'community'}
-					<option value="likes-desc">По популярности (❤️)</option>
-				{/if}
-				<option value="date-desc">Сначала новые</option>
-				<option value="date-asc">Сначала старые</option>
-				<option value="name-asc">По имени (А-Я)</option>
-				<option value="name-desc">По имени (Я-А)</option>
-			</select>
+			<LiquidSelect
+				variant="pill"
+				align="right"
+				ariaLabel="Сортировка галереи"
+				options={gallerySortOptions}
+				bind:value={sortBy}
+				className="gallery-select-wrap"
+			/>
 		</div>
 	</div>
 
@@ -588,7 +613,13 @@
 	{#if activeTab === 'community'}
 		{#if !storageConfigured && storageMode === 'unconfigured'}
 			<div class="storage-warning-banner">
-				<span class="warn-icon">⚠️</span>
+				<span class="warn-icon" aria-hidden="true">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+						<line x1="12" y1="9" x2="12" y2="13" />
+						<line x1="12" y1="17" x2="12.01" y2="17" />
+					</svg>
+				</span>
 				<div>
 					<strong>Серверное хранилище на Vercel ещё не подключено.</strong>
 					<span>Чтобы шаттлы сохранялись для всех пользователей, откройте проект в панели Vercel → <b>Storage → Create Database → Blob</b> (или добавьте переменную окружения <code>GITHUB_TOKEN</code>) и сделайте Redeploy.</span>
@@ -599,28 +630,36 @@
 		<!-- Community Grid -->
 		{#if isLoadingCommunity && communityList.length === 0}
 			<div class="empty-state">
-				<div class="empty-icon">⏳</div>
+				<div class="empty-icon" aria-hidden="true">
+					<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+						<circle cx="12" cy="12" r="10" />
+						<polyline points="12 6 12 12 16 14" />
+					</svg>
+				</div>
 				<h2 class="empty-title">Загрузка общественной галереи...</h2>
 				<p class="empty-desc">Получаем список шаттлов, опубликованных игроками.</p>
 			</div>
 		{:else if communityList.length === 0}
 			<div class="empty-state">
-				<div class="empty-icon">🛰️</div>
+				<div class="empty-icon" aria-hidden="true">
+					<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+						<circle cx="12" cy="12" r="10" />
+						<path d="M2 12h20" />
+						<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+					</svg>
+				</div>
 				<h2 class="empty-title">В общественной галерее пока нет опубликованных шаттлов</h2>
 				<p class="empty-desc">
 					Станьте первым, кто опубликует свой проект! Вы можете построить шаттл в редакторе карт или модифицировать любой корабль из каталога и нажать «Опубликовать в общественную галерею».
 				</p>
 				<div class="empty-actions">
 					<a href={resolve('/editor')} class="btn-primary-lg">
-						<span>🛠️</span>
 						Создать в редакторе
 					</a>
 					<button class="btn-secondary-lg" onclick={() => (showImportModal = true)}>
-						<span>📥</span>
 						Импортировать по ссылке
 					</button>
 					<a href={resolve('/')} class="btn-secondary-lg">
-						<span>📚</span>
 						Выбрать из каталога
 					</a>
 				</div>
@@ -676,7 +715,9 @@
 								title={isCommunityShuttleLiked(item.id) ? 'Вам понравилось' : 'Поставить лайк'}
 								aria-label="Лайк"
 							>
-								<span class="heart-icon">❤️</span>
+								<svg width="13" height="13" viewBox="0 0 24 24" fill={isCommunityShuttleLiked(item.id) ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+								</svg>
 								<span class="like-count">{item.likes ?? 0}</span>
 							</button>
 
@@ -692,14 +733,17 @@
 						<div class="card-body">
 							<div class="card-author-row">
 								<span class="card-author">
-									<span class="author-icon">👤</span>
+									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+										<circle cx="12" cy="7" r="4" />
+									</svg>
 									{item.author}
 								</span>
 								{#if canDeleteCommunityShuttle(item)}
 									<span class="my-badge">Вы автор</span>
 								{/if}
 								{#if item.featured}
-									<span class="featured-badge">⭐ Выбор</span>
+									<span class="featured-badge">Выбор редакции</span>
 								{/if}
 							</div>
 
@@ -735,7 +779,7 @@
 									class="action-btn btn-view"
 									title="Подробная информация о шаттле"
 								>
-									<span>👁️</span> Карточка
+									Карточка
 								</a>
 
 								<button
@@ -743,7 +787,7 @@
 									onclick={() => handleEditCommunity(item)}
 									title="Редактировать шаттл в SS14 Map Editor"
 								>
-									<span>🛠️</span> В редактор
+									В редактор
 								</button>
 
 								<button
@@ -752,7 +796,10 @@
 									title="Скачать файл карты SS14 Grid (.yml)"
 									aria-label="Скачать .yml"
 								>
-									<span>📄</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+										<polyline points="14 2 14 8 20 8" />
+									</svg>
 								</button>
 
 								<button
@@ -761,7 +808,11 @@
 									title="Скачать PNG рендер"
 									aria-label="Скачать PNG"
 								>
-									<span>💾</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+										<polyline points="7 10 12 15 17 10" />
+										<line x1="12" y1="15" x2="12" y2="3" />
+									</svg>
 								</button>
 
 								<button
@@ -770,7 +821,10 @@
 									title="Скопировать ссылку"
 									aria-label="Поделиться"
 								>
-									<span>🔗</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+										<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+									</svg>
 								</button>
 
 								{#if canDeleteCommunityShuttle(item)}
@@ -780,7 +834,11 @@
 										title="Удалить публикацию"
 										aria-label="Удалить"
 									>
-										<span>🗑️</span>
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M3 6h18" />
+											<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+											<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+										</svg>
 									</button>
 								{/if}
 							</div>
@@ -793,18 +851,23 @@
 		<!-- Personal Grid -->
 		{#if personalList.length === 0}
 			<div class="empty-state">
-				<div class="empty-icon">🛸</div>
+				<div class="empty-icon" aria-hidden="true">
+					<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+						<path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+						<path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+						<path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+					</svg>
+				</div>
 				<h2 class="empty-title">В вашей личной галерее пока нет шаттлов</h2>
 				<p class="empty-desc">
 					Вы можете открыть любой ванильный шаттл из каталога, отредактировать его в редакторе карт и нажать «Сохранить в галерею», либо построить судно с нуля.
 				</p>
 				<div class="empty-actions">
 					<a href={resolve('/')} class="btn-primary-lg">
-						<span>📚</span>
 						Выбрать шаттл в каталоге
 					</a>
 					<a href={resolve('/editor')} class="btn-secondary-lg">
-						<span>🛠️</span>
 						Построить шаттл с нуля
 					</a>
 				</div>
@@ -886,7 +949,7 @@
 									onclick={() => openPublishModal(item)}
 									title="Опубликовать этот шаттл в общественную галерею"
 								>
-									<span>🌐</span> Опубликовать
+									Опубликовать
 								</button>
 
 								<button
@@ -894,7 +957,7 @@
 									onclick={() => handleEditPersonal(item)}
 									title="Редактировать в SS14 Map Editor"
 								>
-									<span>🛠️</span> Редактор
+									Редактор
 								</button>
 
 								<button
@@ -903,7 +966,10 @@
 									title="Скачать .yml"
 									aria-label="Скачать .yml"
 								>
-									<span>📄</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+										<polyline points="14 2 14 8 20 8" />
+									</svg>
 								</button>
 
 								<button
@@ -912,7 +978,11 @@
 									title="Скачать PNG"
 									aria-label="Скачать PNG"
 								>
-									<span>💾</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+										<polyline points="7 10 12 15 17 10" />
+										<line x1="12" y1="15" x2="12" y2="3" />
+									</svg>
 								</button>
 
 								<button
@@ -921,7 +991,10 @@
 									title="Скопировать ссылку"
 									aria-label="Поделиться"
 								>
-									<span>🔗</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+										<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+									</svg>
 								</button>
 
 								<button
@@ -930,7 +1003,11 @@
 									title="Удалить из галереи"
 									aria-label="Удалить"
 								>
-									<span>🗑️</span>
+									<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M3 6h18" />
+										<path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+										<path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+									</svg>
 								</button>
 							</div>
 						</div>
@@ -959,10 +1036,16 @@
 		>
 			<div class="modal-header">
 				<div class="modal-title-row">
-					<span class="modal-icon">🌐</span>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-sky-400" aria-hidden="true">
+						<circle cx="12" cy="12" r="10" />
+						<path d="M2 12h20" />
+						<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+					</svg>
 					<h3>Публикация в общественную галерею</h3>
 				</div>
-				<button class="modal-close-btn" onclick={() => (showPublishModal = false)}>✕</button>
+				<button class="modal-close-btn" onclick={() => (showPublishModal = false)} aria-label="Закрыть">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+				</button>
 			</div>
 
 			<div class="modal-body">
@@ -1001,14 +1084,14 @@
 				</p>
 
 				{#if publishError}
-					<div class="form-error">⚠️ {publishError}</div>
+					<div class="form-error">{publishError}</div>
 				{/if}
 			</div>
 
 			<div class="modal-footer">
 				<button class="btn-cancel" onclick={() => (showPublishModal = false)} disabled={isPublishing}>Отмена</button>
 				<button class="btn-confirm-pub" onclick={confirmPublish} disabled={isPublishing}>
-					{isPublishing ? '⏳ Публикация...' : 'Опубликовать'}
+					{isPublishing ? 'Публикация...' : 'Опубликовать'}
 				</button>
 			</div>
 		</div>
@@ -1033,10 +1116,16 @@
 		>
 			<div class="modal-header">
 				<div class="modal-title-row">
-					<span class="modal-icon">📥</span>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-sky-400" aria-hidden="true">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+						<polyline points="7 10 12 15 17 10" />
+						<line x1="12" y1="15" x2="12" y2="3" />
+					</svg>
 					<h3>Импорт шаттла по ссылке</h3>
 				</div>
-				<button class="modal-close-btn" onclick={() => (showImportModal = false)}>✕</button>
+				<button class="modal-close-btn" onclick={() => (showImportModal = false)} aria-label="Закрыть">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+				</button>
 			</div>
 
 			<div class="modal-body">
@@ -1054,7 +1143,7 @@
 				</div>
 
 				{#if importError}
-					<div class="form-error">⚠️ {importError}</div>
+					<div class="form-error">{importError}</div>
 				{/if}
 			</div>
 
@@ -1090,9 +1179,10 @@
 
 <style>
 	.gallery-container {
-		max-width: 1400px;
+		max-width: 1520px;
+		width: 100%;
 		margin: 0 auto;
-		padding: 24px 20px 80px;
+		padding: 28px 20px 80px;
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
@@ -1101,58 +1191,42 @@
 	/* Header */
 	.gallery-header {
 		display: flex;
-		align-items: flex-start;
+		align-items: flex-end;
 		justify-content: space-between;
 		gap: 20px;
 		flex-wrap: wrap;
 		padding-bottom: 20px;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.075);
 	}
 
 	.header-titles {
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		max-width: 720px;
-	}
-
-	.header-badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 3px 10px;
-		border-radius: var(--radius-sm);
-		background: rgba(168, 85, 247, 0.12);
-		border: 1px solid rgba(168, 85, 247, 0.3);
-		color: #c084fc;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		align-self: flex-start;
+		max-width: 68ch;
 	}
 
 	.gallery-title {
 		font-family: var(--font-display);
 		font-size: 2rem;
 		font-weight: 700;
+		letter-spacing: -0.025em;
 		color: var(--text-bright);
 		margin: 0;
-		letter-spacing: 0.02em;
+		line-height: 1.08;
 	}
 
 	.gallery-subtitle {
-		font-size: 0.92rem;
-		line-height: 1.5;
-		color: var(--text-dim);
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--text-muted);
 		margin: 0;
 	}
 
 	.header-actions {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 		flex-wrap: wrap;
 	}
 
@@ -1161,94 +1235,122 @@
 	.btn-catalog {
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 7px;
 		padding: 9px 16px;
-		border-radius: var(--radius);
+		border-radius: 9999px;
 		font-family: var(--font-display);
-		font-size: 0.85rem;
+		font-size: 0.84rem;
 		font-weight: 600;
-		letter-spacing: 0.03em;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 		cursor: pointer;
-		transition: all 0.2s;
+		transition:
+			background 0.2s var(--ease-liquid),
+			border-color 0.2s var(--ease-liquid),
+			color 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
+	}
+	.btn-create:active,
+	.btn-import:active,
+	.btn-catalog:active {
+		transform: scale(0.98);
 	}
 
 	.btn-create {
-		background: #00adb5;
-		color: #000;
-		border: 1px solid #00adb5;
+		background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+		color: #ffffff;
+		border: 1px solid rgba(186, 230, 253, 0.45);
+		box-shadow:
+			inset 0 1px 1px rgba(224, 242, 254, 0.52),
+			0 10px 26px -8px rgba(37, 99, 235, 0.62);
 	}
 	.btn-create:hover {
-		background: #00c2cb;
-		box-shadow: 0 0 15px rgba(0, 173, 181, 0.4);
+		background: linear-gradient(180deg, #0ea5e9 0%, #2563eb 100%);
+		color: #ffffff;
 	}
 
 	.btn-import {
-		background: rgba(168, 85, 247, 0.15);
-		color: #d8b4fe;
-		border: 1px solid rgba(168, 85, 247, 0.4);
+		background: rgba(56, 189, 248, 0.16);
+		color: #e0f2fe;
+		border: 1px solid rgba(147, 213, 255, 0.35);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.24);
 	}
 	.btn-import:hover {
-		background: rgba(168, 85, 247, 0.25);
-		color: #fff;
+		background: rgba(56, 189, 248, 0.26);
+		color: #ffffff;
 	}
 
 	.btn-catalog {
-		background: rgba(255, 255, 255, 0.05);
+		background: rgba(14, 42, 100, 0.42);
 		color: var(--text);
-		border: 1px solid var(--border-dim);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18);
 	}
 	.btn-catalog:hover {
-		background: rgba(255, 255, 255, 0.1);
+		background: rgba(24, 64, 142, 0.54);
+		color: #ffffff;
 	}
 
-	/* Tabs */
+	/* Tabs — Sapphire Glass Segmented Pill Switcher */
 	.gallery-tabs {
-		display: flex;
-		gap: 8px;
-		border-bottom: 2px solid rgba(255, 255, 255, 0.06);
-		padding-bottom: 2px;
+		display: inline-flex;
+		align-self: flex-start;
+		gap: 4px;
+		padding: 4px;
+		border-radius: 9999px;
+		background: rgba(9, 26, 66, 0.48);
+		backdrop-filter: blur(18px) saturate(185%);
+		-webkit-backdrop-filter: blur(18px) saturate(185%);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		box-shadow: inset 0 1px 1px rgba(224, 242, 254, 0.22);
+		max-width: 100%;
+		overflow-x: auto;
 	}
 
 	.tab-btn {
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		padding: 10px 18px;
+		padding: 8px 16px;
 		background: transparent;
-		border: none;
-		border-bottom: 2px solid transparent;
-		color: var(--text-dim);
+		border: 1px solid transparent;
+		border-radius: 9999px;
+		color: var(--text-muted);
 		font-family: var(--font-display);
-		font-size: 0.95rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		cursor: pointer;
-		transition: all 0.2s;
-		margin-bottom: -4px;
+		white-space: nowrap;
+		transition: all 0.2s var(--ease-liquid);
 	}
 	.tab-btn:hover {
 		color: var(--text-bright);
 	}
 	.tab-btn.active {
-		color: var(--text-bright);
-		border-bottom-color: #a855f7;
+		color: #ffffff;
+		background: linear-gradient(180deg, rgba(56, 189, 248, 0.34) 0%, rgba(37, 99, 235, 0.28) 100%);
+		border-color: rgba(186, 230, 253, 0.48);
+		box-shadow: inset 0 1px 1px rgba(224, 242, 254, 0.38);
 	}
 
 	.tab-count {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		background: rgba(255, 255, 255, 0.08);
-		padding: 2px 7px;
+		font-size: 0.72rem;
+		background: rgba(56, 189, 248, 0.14);
+		padding: 1px 8px;
 		border-radius: 9999px;
-		color: var(--text-bright);
+		color: var(--text);
+		font-variant-numeric: tabular-nums;
 	}
 	.tab-btn.active .tab-count {
-		background: #a855f7;
-		color: #fff;
+		background: rgba(224, 242, 254, 0.22);
+		color: #ffffff;
 	}
 
 	/* Controls */
 	.gallery-controls {
+		position: relative;
+		z-index: 25;
 		display: flex;
 		gap: 12px;
 		flex-wrap: wrap;
@@ -1266,32 +1368,36 @@
 
 	.search-icon {
 		position: absolute;
-		left: 12px;
+		left: 14px;
 		color: var(--text-dim);
 		pointer-events: none;
 	}
 
 	.search-input {
 		width: 100%;
-		padding: 9px 34px 9px 38px;
-		background: #0d1222;
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
+		padding: 10px 36px 10px 40px;
+		background: rgba(6, 18, 48, 0.56);
+		border: 1px solid rgba(147, 213, 255, 0.2);
+		border-radius: 9999px;
 		color: var(--text-bright);
-		font-size: 0.88rem;
-		transition: border-color 0.2s;
+		font-size: 0.86rem;
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.14);
+		transition:
+			border-color 0.2s var(--ease-liquid),
+			box-shadow 0.2s var(--ease-liquid);
 	}
 	.search-input:focus {
 		outline: none;
-		border-color: #a855f7;
+		border-color: rgba(125, 211, 252, 0.7);
+		box-shadow: 0 0 0 3px var(--accent-dim);
 	}
 
 	.clear-btn {
 		position: absolute;
-		right: 10px;
+		right: 12px;
 		background: transparent;
 		border: none;
-		color: var(--text-dim);
+		color: var(--text-muted);
 		font-size: 0.85rem;
 		cursor: pointer;
 	}
@@ -1302,19 +1408,9 @@
 		align-items: center;
 	}
 
-	.select-control {
-		padding: 9px 12px;
-		background: #0d1222;
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
-		color: var(--text-bright);
-		font-size: 0.85rem;
-		cursor: pointer;
-		font-family: var(--font-body);
-	}
-	.select-control:focus {
-		outline: none;
-		border-color: #a855f7;
+	:global(.gallery-select-wrap) {
+		width: auto !important;
+		min-width: 155px;
 	}
 
 	/* Tags Bar */
@@ -1323,79 +1419,92 @@
 		flex-wrap: wrap;
 		gap: 6px;
 		align-items: center;
-		padding: 8px 12px;
-		background: rgba(13, 18, 34, 0.5);
-		border-radius: var(--radius);
-		border: 1px solid rgba(255, 255, 255, 0.04);
+		padding: 9px 14px;
+		background: rgba(9, 26, 66, 0.42);
+		border-radius: 16px;
+		border: 1px solid rgba(147, 213, 255, 0.16);
 	}
 
 	.tags-label {
-		font-size: 0.75rem;
+		font-size: 0.74rem;
 		color: var(--text-dim);
 		font-family: var(--font-mono);
 		margin-right: 4px;
 	}
 
 	.tag-pill {
-		padding: 3px 10px;
+		padding: 4px 11px;
 		border-radius: 9999px;
 		font-size: 0.72rem;
 		font-family: var(--font-mono);
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid rgba(255, 255, 255, 0.1);
-		color: var(--text);
+		background: rgba(56, 189, 248, 0.08);
+		border: 1px solid rgba(147, 213, 255, 0.18);
+		color: var(--text-muted);
 		cursor: pointer;
-		transition: all 0.2s;
+		transition: all 0.2s var(--ease-liquid);
 	}
 	.tag-pill:hover {
-		background: rgba(168, 85, 247, 0.15);
-		color: #d8b4fe;
-		border-color: rgba(168, 85, 247, 0.3);
+		background: rgba(56, 189, 248, 0.16);
+		color: #ffffff;
+		border-color: rgba(147, 213, 255, 0.36);
 	}
 	.tag-pill.active {
-		background: #a855f7;
-		color: #fff;
-		border-color: #a855f7;
+		background: linear-gradient(180deg, rgba(56, 189, 248, 0.34) 0%, rgba(37, 99, 235, 0.3) 100%);
+		color: #ffffff;
+		border-color: rgba(186, 230, 253, 0.55);
 	}
 
 	/* Grid */
 	.gallery-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-		gap: 20px;
+		grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+		gap: 18px;
 	}
 
 	.shuttle-card {
-		background: #0d1326;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-		border-radius: var(--radius);
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.09) 0%, transparent 26%),
+			linear-gradient(180deg, rgba(10, 30, 74, 0.48) 0%, rgba(6, 18, 48, 0.6) 100%);
+		border: 1px solid rgba(147, 213, 255, 0.2);
+		border-radius: 20px;
+		box-shadow:
+			0 22px 48px -14px rgba(2, 10, 32, 0.85),
+			inset 0 1px 1px rgba(224, 242, 254, 0.28);
 		overflow: hidden;
 		display: flex;
 		flex-direction: column;
-		transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+		transition:
+			transform 0.25s var(--ease-liquid),
+			border-color 0.25s var(--ease-liquid),
+			box-shadow 0.25s var(--ease-liquid);
 	}
 	.shuttle-card:hover {
-		transform: translateY(-2px);
-		border-color: rgba(168, 85, 247, 0.4);
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+		transform: translateY(-3px);
+		border-color: rgba(186, 230, 253, 0.48);
+		box-shadow:
+			0 28px 60px -14px rgba(2, 10, 32, 0.92),
+			0 0 28px -10px rgba(56, 189, 248, 0.35),
+			inset 0 1px 1px rgba(224, 242, 254, 0.4);
 	}
 	.shuttle-card.featured-card {
-		border-color: rgba(168, 85, 247, 0.35);
-		background: linear-gradient(180deg, #121026 0%, #0d1326 100%);
+		border-color: rgba(125, 211, 252, 0.44);
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.13) 0%, transparent 28%),
+			linear-gradient(180deg, rgba(14, 42, 102, 0.56) 0%, rgba(7, 21, 56, 0.68) 100%);
 	}
 
 	/* Card Image */
 	.card-image-box {
 		position: relative;
 		width: 100%;
-		height: 200px;
-		background: #060914;
+		height: 206px;
+		background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, rgba(3, 10, 28, 0.88) 76%);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
 		cursor: pointer;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		border-bottom: 1px solid rgba(147, 213, 255, 0.15);
 	}
 
 	.card-img {
@@ -1403,10 +1512,10 @@
 		max-height: 90%;
 		object-fit: contain;
 		image-rendering: pixelated;
-		transition: transform 0.25s ease;
+		transition: transform 0.3s var(--ease-liquid);
 	}
 	.card-image-box:hover .card-img {
-		transform: scale(1.05);
+		transform: scale(1.045);
 	}
 
 	.card-top-badges {
@@ -1419,27 +1528,27 @@
 
 	.size-badge {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		font-weight: 700;
+		font-size: 0.65rem;
+		font-weight: 600;
 		text-transform: uppercase;
-		padding: 2px 7px;
-		border-radius: var(--radius-sm);
-		background: rgba(0, 0, 0, 0.7);
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		padding: 3px 9px;
+		border-radius: 9999px;
+		background: rgba(6, 8, 12, 0.85);
+		border: 1px solid rgba(255, 255, 255, 0.16);
 		color: #e2e8f0;
 	}
-	.size-badge.size-micro { border-color: #38bdf8; color: #38bdf8; }
-	.size-badge.size-small { border-color: #4ade80; color: #4ade80; }
-	.size-badge.size-medium { border-color: #facc15; color: #facc15; }
-	.size-badge.size-large { border-color: #fb923c; color: #fb923c; }
+	.size-badge.size-micro { border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc; }
+	.size-badge.size-small { border-color: rgba(45, 212, 191, 0.5); color: #5eead4; }
+	.size-badge.size-medium { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+	.size-badge.size-large { border-color: rgba(251, 146, 60, 0.5); color: #fdba74; }
 
 	.dim-badge {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		padding: 2px 7px;
-		border-radius: var(--radius-sm);
-		background: rgba(0, 0, 0, 0.7);
-		border: 1px solid rgba(255, 255, 255, 0.15);
+		font-size: 0.65rem;
+		padding: 3px 9px;
+		border-radius: 9999px;
+		background: rgba(6, 8, 12, 0.85);
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		color: #cbd5e1;
 	}
 
@@ -1451,37 +1560,39 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
-		padding: 4px 9px;
-		background: rgba(0, 0, 0, 0.75);
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		padding: 4px 10px;
+		background: rgba(6, 8, 12, 0.84);
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		border-radius: 9999px;
-		color: #fff;
-		font-size: 0.75rem;
+		color: #e2e8f0;
+		font-size: 0.74rem;
 		font-family: var(--font-mono);
 		cursor: pointer;
-		transition: all 0.2s;
+		transition: all 0.2s var(--ease-liquid);
 		z-index: 2;
 	}
 	.like-btn:hover {
-		background: rgba(239, 68, 68, 0.2);
-		border-color: #ef4444;
+		background: rgba(244, 63, 94, 0.2);
+		border-color: rgba(244, 63, 94, 0.55);
+		color: #ffffff;
 	}
 	.like-btn.liked {
-		background: rgba(239, 68, 68, 0.25);
-		border-color: #ef4444;
-		color: #fca5a5;
+		background: rgba(244, 63, 94, 0.22);
+		border-color: rgba(244, 63, 94, 0.6);
+		color: #fda4af;
 	}
 
 	.img-hover-hint {
 		position: absolute;
-		bottom: 8px;
-		right: 8px;
-		color: var(--text-dim);
-		background: rgba(0, 0, 0, 0.6);
-		padding: 4px;
-		border-radius: var(--radius-sm);
+		bottom: 10px;
+		right: 10px;
+		color: var(--text);
+		background: rgba(6, 8, 12, 0.82);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		padding: 6px;
+		border-radius: 9999px;
 		opacity: 0;
-		transition: opacity 0.2s;
+		transition: opacity 0.2s var(--ease-liquid);
 	}
 	.card-image-box:hover .img-hover-hint {
 		opacity: 1;
@@ -1499,52 +1610,53 @@
 	.card-author-row {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 6px;
 		flex-wrap: wrap;
 	}
 
 	.card-author {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: #c084fc;
+		font-size: 0.74rem;
+		color: var(--text-muted);
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		gap: 5px;
 	}
 
 	.my-badge {
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
-		padding: 1px 6px;
-		background: rgba(34, 197, 94, 0.15);
-		border: 1px solid rgba(34, 197, 94, 0.4);
-		color: #86efac;
-		border-radius: var(--radius-sm);
+		font-size: 0.64rem;
+		padding: 2px 8px;
+		background: rgba(45, 212, 191, 0.13);
+		border: 1px solid rgba(45, 212, 191, 0.38);
+		color: #99f6e4;
+		border-radius: 9999px;
 	}
 
 	.featured-badge {
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
-		padding: 1px 6px;
-		background: rgba(250, 204, 21, 0.15);
-		border: 1px solid rgba(250, 204, 21, 0.4);
-		color: #fef08a;
-		border-radius: var(--radius-sm);
+		font-size: 0.64rem;
+		padding: 2px 8px;
+		background: rgba(56, 189, 248, 0.14);
+		border: 1px solid rgba(56, 189, 248, 0.4);
+		color: #bae6fd;
+		border-radius: 9999px;
 	}
 
 	.card-title {
 		font-family: var(--font-display);
-		font-size: 1.15rem;
-		font-weight: 700;
+		font-size: 1.12rem;
+		font-weight: 600;
+		letter-spacing: -0.015em;
 		color: var(--text-bright);
 		margin: 0;
-		line-height: 1.3;
+		line-height: 1.25;
 	}
 
 	.card-desc {
 		font-size: 0.82rem;
-		color: var(--text-dim);
-		line-height: 1.45;
+		color: var(--text-muted);
+		line-height: 1.5;
 		margin: 0;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
@@ -1561,26 +1673,27 @@
 
 	.card-tag {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		padding: 1px 6px;
+		font-size: 0.67rem;
+		padding: 2px 8px;
 		border-radius: 9999px;
 		background: rgba(56, 189, 248, 0.08);
-		border: 1px solid rgba(56, 189, 248, 0.25);
-		color: #7dd3fc;
+		border: 1px solid rgba(56, 189, 248, 0.24);
+		color: #bae6fd;
 	}
 
 	.card-stats {
 		display: flex;
 		justify-content: space-between;
-		font-size: 0.75rem;
+		font-size: 0.74rem;
 		font-family: var(--font-mono);
 		color: var(--text-dim);
-		padding-top: 6px;
-		border-top: 1px solid rgba(255, 255, 255, 0.05);
+		padding-top: 8px;
+		border-top: 1px solid rgba(255, 255, 255, 0.065);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.stat-val {
-		color: var(--text-bright);
+		color: var(--text);
 		margin-left: 4px;
 	}
 
@@ -1590,7 +1703,7 @@
 		align-items: center;
 		gap: 6px;
 		margin-top: auto;
-		padding-top: 12px;
+		padding-top: 8px;
 	}
 
 	.action-btn {
@@ -1598,64 +1711,70 @@
 		align-items: center;
 		justify-content: center;
 		gap: 5px;
-		padding: 6px 12px;
-		border-radius: var(--radius-sm);
+		padding: 7px 12px;
+		border-radius: 9999px;
 		font-size: 0.78rem;
 		font-family: var(--font-display);
 		font-weight: 600;
 		cursor: pointer;
 		text-decoration: none;
-		transition: all 0.2s;
-		background: rgba(255, 255, 255, 0.04);
-		border: 1px solid var(--border-dim);
+		transition: all 0.2s var(--ease-liquid);
+		background: rgba(255, 255, 255, 0.045);
+		border: 1px solid rgba(255, 255, 255, 0.09);
 		color: var(--text);
 	}
 	.action-btn:hover {
-		background: rgba(255, 255, 255, 0.09);
-		color: #fff;
+		background: rgba(255, 255, 255, 0.1);
+		color: #ffffff;
+	}
+	.action-btn:active {
+		transform: scale(0.97);
 	}
 
 	.btn-view {
 		flex: 1;
-		background: rgba(168, 85, 247, 0.15);
-		border-color: rgba(168, 85, 247, 0.4);
-		color: #e9d5ff;
+		background: rgba(56, 189, 248, 0.14);
+		border-color: rgba(56, 189, 248, 0.36);
+		color: #e0f2fe;
 	}
 	.btn-view:hover {
-		background: rgba(168, 85, 247, 0.3);
-		color: #fff;
+		background: rgba(56, 189, 248, 0.24);
+		color: #ffffff;
 	}
 
 	.btn-edit {
 		flex: 1;
-		background: rgba(0, 173, 181, 0.15);
-		border-color: rgba(0, 173, 181, 0.4);
-		color: #6ee7b7;
+		background: rgba(255, 255, 255, 0.06);
+		border-color: rgba(255, 255, 255, 0.12);
+		color: #f4f6f8;
 	}
 	.btn-edit:hover {
-		background: rgba(0, 173, 181, 0.3);
-		color: #fff;
+		background: rgba(255, 255, 255, 0.12);
+		color: #ffffff;
 	}
 
 	.btn-publish {
 		flex: 1;
-		background: rgba(147, 51, 234, 0.18);
-		border-color: rgba(147, 51, 234, 0.5);
-		color: #d8b4fe;
+		background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+		border-color: rgba(186, 230, 253, 0.45);
+		color: #ffffff;
 	}
 	.btn-publish:hover {
-		background: rgba(147, 51, 234, 0.35);
-		color: #fff;
+		background: linear-gradient(180deg, #0ea5e9 0%, #2563eb 100%);
+		color: #ffffff;
 	}
 
 	.btn-icon {
-		padding: 6px 9px;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		flex-shrink: 0;
 	}
 
 	.btn-del:hover {
-		background: rgba(239, 68, 68, 0.2);
-		border-color: #ef4444;
-		color: #fca5a5;
+		background: rgba(244, 63, 94, 0.2);
+		border-color: rgba(244, 63, 94, 0.5);
+		color: #fda4af;
 	}
 
 	/* Empty States */
@@ -1665,36 +1784,39 @@
 		align-items: center;
 		justify-content: center;
 		text-align: center;
-		padding: 60px 20px;
-		background: rgba(13, 18, 34, 0.4);
-		border: 1px dashed rgba(255, 255, 255, 0.1);
-		border-radius: var(--radius);
-		gap: 16px;
-		max-width: 600px;
-		margin: 40px auto;
+		padding: 56px 24px;
+		background: rgba(9, 26, 66, 0.44);
+		border: 1px solid rgba(147, 213, 255, 0.2);
+		border-radius: 24px;
+		box-shadow: inset 0 1px 1px rgba(224, 242, 254, 0.22);
+		gap: 14px;
+		max-width: 620px;
+		margin: 36px auto;
 	}
 
 	.empty-icon {
-		font-size: 3rem;
+		color: var(--accent);
+		opacity: 0.75;
 	}
 
 	.empty-title {
 		font-family: var(--font-display);
-		font-size: 1.3rem;
+		font-size: 1.25rem;
+		font-weight: 600;
 		color: var(--text-bright);
 		margin: 0;
 	}
 
 	.empty-desc {
 		font-size: 0.88rem;
-		color: var(--text-dim);
-		line-height: 1.5;
+		color: var(--text-muted);
+		line-height: 1.55;
 		margin: 0;
 	}
 
 	.empty-actions {
 		display: flex;
-		gap: 12px;
+		gap: 10px;
 		flex-wrap: wrap;
 		justify-content: center;
 		margin-top: 8px;
@@ -1706,64 +1828,81 @@
 		align-items: center;
 		gap: 8px;
 		padding: 10px 20px;
-		border-radius: var(--radius);
+		border-radius: 9999px;
 		font-family: var(--font-display);
-		font-size: 0.9rem;
+		font-size: 0.86rem;
 		font-weight: 600;
 		text-decoration: none;
-		transition: all 0.2s;
+		cursor: pointer;
+		transition: all 0.2s var(--ease-liquid);
 	}
 	.btn-primary-lg {
-		background: #00adb5;
-		color: #000;
+		background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+		color: #ffffff;
+		border: 1px solid rgba(186, 230, 253, 0.45);
+	}
+	.btn-primary-lg:hover {
+		background: linear-gradient(180deg, #0ea5e9 0%, #2563eb 100%);
+		color: #ffffff;
 	}
 	.btn-secondary-lg {
-		background: rgba(255, 255, 255, 0.06);
+		background: rgba(14, 42, 100, 0.42);
 		color: var(--text-bright);
-		border: 1px solid var(--border-dim);
+		border: 1px solid rgba(147, 213, 255, 0.24);
+	}
+	.btn-secondary-lg:hover {
+		background: rgba(24, 64, 142, 0.56);
 	}
 
 	.no-results {
 		text-align: center;
 		padding: 50px 20px;
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.btn-reset {
-		margin-top: 10px;
-		padding: 8px 16px;
-		background: rgba(255, 255, 255, 0.05);
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
-		color: var(--text-bright);
+		margin-top: 12px;
+		padding: 8px 18px;
+		background: rgba(56, 189, 248, 0.16);
+		border: 1px solid rgba(147, 213, 255, 0.42);
+		border-radius: 9999px;
+		color: #e0f2fe;
+		font-weight: 600;
 		cursor: pointer;
 	}
 
-	/* Modals */
+	/* Modals — Sapphire Liquid Glass */
 	.modal-backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.8);
-		backdrop-filter: blur(4px);
+		background: rgba(3, 10, 29, 0.78);
+		backdrop-filter: blur(18px) saturate(165%);
+		-webkit-backdrop-filter: blur(18px) saturate(165%);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		z-index: 9999;
+		z-index: 150;
 		padding: 16px;
 	}
 
 	.modal-dialog {
-		background: #0d1222;
-		border: 1px solid #2d2350;
-		border-radius: 12px;
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.12) 0%, transparent 28%),
+			linear-gradient(180deg, rgba(11, 34, 84, 0.64) 0%, rgba(6, 18, 48, 0.78) 100%);
+		backdrop-filter: blur(26px) saturate(200%);
+		-webkit-backdrop-filter: blur(26px) saturate(200%);
+		border: 1px solid rgba(147, 213, 255, 0.28);
+		border-radius: 24px;
 		width: 100%;
 		max-width: 480px;
 		display: flex;
 		flex-direction: column;
 		gap: 16px;
 		padding: 24px;
-		box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
-		color: #e2e8f0;
+		box-shadow:
+			0 28px 64px -16px rgba(2, 10, 32, 0.92),
+			inset 0 1px 1px rgba(224, 242, 254, 0.34);
+		color: var(--text);
 	}
 
 	.modal-header {
@@ -1775,22 +1914,32 @@
 	.modal-title-row {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 9px;
 	}
 
 	.modal-title-row h3 {
 		font-family: var(--font-display);
-		font-size: 1.15rem;
+		font-size: 1.1rem;
+		font-weight: 600;
 		margin: 0;
-		color: #fff;
+		color: #ffffff;
 	}
 
 	.modal-close-btn {
-		background: transparent;
-		border: none;
-		color: var(--text-dim);
-		font-size: 1.2rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 9999px;
+		background: rgba(255, 255, 255, 0.05);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		color: var(--text-muted);
 		cursor: pointer;
+	}
+	.modal-close-btn:hover {
+		background: rgba(255, 255, 255, 0.12);
+		color: #ffffff;
 	}
 
 	.modal-body {
@@ -1804,8 +1953,8 @@
 		gap: 12px;
 		align-items: center;
 		padding: 10px;
-		background: rgba(0, 0, 0, 0.4);
-		border-radius: var(--radius);
+		background: rgba(4, 5, 8, 0.72);
+		border-radius: 14px;
 		border: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
@@ -1818,13 +1967,13 @@
 
 	.publish-info h4 {
 		margin: 0 0 4px 0;
-		color: #fff;
+		color: #ffffff;
 	}
 	.publish-info p {
 		margin: 0;
 		font-size: 0.78rem;
 		font-family: var(--font-mono);
-		color: var(--text-dim);
+		color: var(--text-muted);
 	}
 
 	.form-field {
@@ -1834,39 +1983,40 @@
 	}
 
 	.form-field label {
-		font-size: 0.78rem;
+		font-size: 0.74rem;
 		font-family: var(--font-mono);
-		color: #c084fc;
+		color: var(--text-muted);
 		text-transform: uppercase;
 	}
 
 	.form-input {
 		width: 100%;
-		padding: 8px 12px;
-		background: #070914;
-		border: 1px solid #3b2a60;
-		border-radius: var(--radius-sm);
-		color: #fff;
+		padding: 9px 12px;
+		background: rgba(5, 16, 42, 0.65);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 12px;
+		color: #ffffff;
 		font-size: 0.88rem;
 	}
 	.form-input:focus {
 		outline: none;
-		border-color: #a855f7;
+		border-color: rgba(125, 211, 252, 0.72);
+		box-shadow: 0 0 0 3px var(--accent-dim);
 	}
 
 	.form-error {
 		padding: 8px 12px;
-		background: rgba(239, 68, 68, 0.15);
-		border: 1px solid rgba(239, 68, 68, 0.4);
-		border-radius: var(--radius-sm);
+		background: rgba(244, 63, 94, 0.14);
+		border: 1px solid rgba(244, 63, 94, 0.4);
+		border-radius: 12px;
 		font-size: 0.8rem;
-		color: #fca5a5;
+		color: #fda4af;
 	}
 
 	.modal-hint {
 		font-size: 0.8rem;
-		color: var(--text-dim);
-		line-height: 1.4;
+		color: var(--text-muted);
+		line-height: 1.45;
 		margin: 0;
 	}
 
@@ -1879,24 +2029,30 @@
 
 	.btn-cancel {
 		padding: 8px 16px;
-		background: transparent;
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
+		background: rgba(56, 189, 248, 0.08);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 9999px;
 		color: var(--text);
 		cursor: pointer;
 	}
+	.btn-cancel:hover {
+		background: rgba(56, 189, 248, 0.18);
+	}
 
 	.btn-confirm-pub {
-		padding: 8px 18px;
-		background: #a855f7;
-		border: 1px solid #a855f7;
-		border-radius: var(--radius);
-		color: #fff;
+		padding: 8px 20px;
+		background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+		border: 1px solid rgba(186, 230, 253, 0.48);
+		border-radius: 9999px;
+		color: #ffffff;
 		font-weight: 600;
 		cursor: pointer;
 	}
+	.btn-confirm-pub:hover:not(:disabled) {
+		background: linear-gradient(180deg, #0ea5e9 0%, #2563eb 100%);
+	}
 	.btn-confirm-pub:disabled {
-		opacity: 0.5;
+		opacity: 0.45;
 		cursor: not-allowed;
 	}
 
@@ -1905,23 +2061,24 @@
 		align-items: flex-start;
 		gap: 12px;
 		padding: 14px 18px;
-		border-radius: var(--radius);
-		background: rgba(245, 158, 11, 0.12);
-		border: 1px solid rgba(245, 158, 11, 0.4);
+		border-radius: 18px;
+		background: rgba(245, 158, 11, 0.1);
+		border: 1px solid rgba(245, 158, 11, 0.35);
 		color: #fde68a;
-		font-size: 0.88rem;
+		font-size: 0.86rem;
 		line-height: 1.5;
 	}
 	.storage-warning-banner .warn-icon {
-		font-size: 1.2rem;
-		line-height: 1.2;
+		color: #fbbf24;
+		flex-shrink: 0;
+		margin-top: 2px;
 	}
 	.storage-warning-banner code {
-		padding: 1px 5px;
-		border-radius: 4px;
-		background: rgba(0, 0, 0, 0.35);
+		padding: 1px 6px;
+		border-radius: 6px;
+		background: rgba(0, 0, 0, 0.4);
 		font-family: var(--font-mono);
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 	}
 
 	/* Toast */
@@ -1929,21 +2086,26 @@
 		position: fixed;
 		bottom: 24px;
 		right: 24px;
-		padding: 12px 20px;
-		background: #18112c;
-		border: 1px solid #a855f7;
-		border-radius: var(--radius);
-		color: #fff;
-		font-size: 0.88rem;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-		z-index: 10000;
-		animation: toastSlide 0.3s ease-out;
+		padding: 10px 18px;
+		background: rgba(11, 34, 84, 0.72);
+		backdrop-filter: blur(22px) saturate(195%);
+		-webkit-backdrop-filter: blur(22px) saturate(195%);
+		border: 1px solid rgba(147, 213, 255, 0.48);
+		border-radius: 9999px;
+		color: #f0f9ff;
+		font-size: 0.84rem;
+		font-weight: 500;
+		box-shadow:
+			0 20px 46px -12px rgba(2, 10, 32, 0.88),
+			inset 0 1px 1px rgba(224, 242, 254, 0.32);
+		z-index: 200;
+		animation: toastSlide 0.25s var(--ease-liquid);
 	}
 
 	@keyframes toastSlide {
 		from {
 			opacity: 0;
-			transform: translateY(12px);
+			transform: translateY(10px);
 		}
 		to {
 			opacity: 1;

@@ -39,7 +39,7 @@
 	const onWheel = (e: WheelEvent) => {
 		e.preventDefault();
 		const delta = e.deltaY;
-		const zoomStep = 0.1 * zoom; // Zoom faster when already zoomed in
+		const zoomStep = 0.1 * zoom;
 		if (delta < 0) {
 			zoom = Math.min(zoom + zoomStep, 5);
 		} else {
@@ -74,7 +74,7 @@
 	aria-modal="true"
 	aria-label="Просмотр изображения"
 	tabindex="-1"
-	class="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/80 backdrop-blur-md transition-opacity"
+	class="fixed inset-0 z-120 flex items-center justify-center overflow-hidden bg-[#030A1D]/82 backdrop-blur-2xl transition-opacity"
 	transition:fade={{ duration: 200 }}
 	onclick={(e) => {
 		if (e.target === e.currentTarget) onClose();
@@ -83,20 +83,21 @@
 		if (e.key === 'Escape') onClose();
 	}}
 >
-	<!-- Close Button -->
+	<!-- Close Pill -->
 	<button
-		class="absolute top-6 right-6 z-60 rounded-full bg-white/5 p-3 text-white/50 transition-all hover:scale-110 hover:bg-white/10 hover:text-white active:scale-95"
+		type="button"
+		class="liquid-glass-pill fixed top-5 right-5 z-130 flex h-11 w-11 items-center justify-center text-[#CBD5E1] transition-all duration-200 hover:scale-105 hover:text-white active:scale-95 cursor-pointer"
 		onclick={onClose}
-		aria-label="Close modal"
+		aria-label="Закрыть просмотр"
 	>
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
-			width="28"
-			height="28"
+			width="20"
+			height="20"
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"
-			stroke-width="2.5"
+			stroke-width="2"
 			stroke-linecap="round"
 			stroke-linejoin="round"
 		>
@@ -105,23 +106,24 @@
 		</svg>
 	</button>
 
-	<!-- Zoom Controls -->
+	<!-- Zoom Controls Pill Dock -->
 	<div
-		class="absolute bottom-10 left-1/2 z-60 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/10 bg-black/40 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl"
+		class="liquid-glass-pill fixed bottom-7 left-1/2 z-130 flex -translate-x-1/2 items-center gap-1.5 p-1.5"
 	>
 		<button
-			class="rounded-xl p-2.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+			type="button"
+			class="flex h-9 w-9 items-center justify-center rounded-full text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white active:scale-95 cursor-pointer"
 			onclick={zoomOut}
-			aria-label="Zoom out"
+			aria-label="Уменьшить масштаб"
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
-				width="20"
-				height="20"
+				width="18"
+				height="18"
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2.5"
+				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			>
@@ -131,31 +133,33 @@
 			</svg>
 		</button>
 
-		<div class="mx-1 h-6 w-px bg-white/10"></div>
+		<div class="mx-0.5 h-5 w-px bg-white/10"></div>
 
 		<button
-			class="min-w-[80px] cursor-pointer rounded-lg px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-white/5"
+			type="button"
+			class="min-w-[76px] cursor-pointer rounded-full px-3.5 py-1.5 text-center font-mono text-xs font-semibold text-white tabular-nums transition-colors hover:bg-white/10"
 			onclick={resetZoom}
-			title="Reset zoom and position"
+			title="Сбросить масштаб"
 		>
 			{Math.round(zoom * 100)}%
 		</button>
 
-		<div class="mx-1 h-6 w-px bg-white/10"></div>
+		<div class="mx-0.5 h-5 w-px bg-white/10"></div>
 
 		<button
-			class="rounded-xl p-2.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+			type="button"
+			class="flex h-9 w-9 items-center justify-center rounded-full text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white active:scale-95 cursor-pointer"
 			onclick={zoomIn}
-			aria-label="Zoom in"
+			aria-label="Увеличить масштаб"
 		>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
-				width="20"
-				height="20"
+				width="18"
+				height="18"
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2.5"
+				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
 			>
@@ -170,7 +174,7 @@
 	<!-- Image Container -->
 	<div
 		role="presentation"
-		class="flex h-full w-full items-center justify-center p-12 select-none"
+		class="flex h-full w-full items-center justify-center p-10 select-none"
 		onmousedown={onMouseDown}
 		onwheel={onWheel}
 	>
@@ -179,11 +183,11 @@
 				{src}
 				{alt}
 				draggable="false"
-				class="max-w-none shadow-[0_0_100px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out"
+				class="max-w-none drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-transform duration-150 ease-out"
 				class:cursor-grabbing={isDragging}
 				class:cursor-grab={!isDragging}
 				style="transform: translate({offsetX}px, {offsetY}px) scale({zoom});"
-				transition:svelteScale={{ duration: 400, start: 0.8, opacity: 0 }}
+				transition:svelteScale={{ duration: 300, start: 0.9, opacity: 0 }}
 			/>
 		</div>
 	</div>

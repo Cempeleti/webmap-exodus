@@ -1,7 +1,15 @@
 <script lang="ts">
+	import '@fontsource/geist-sans/400.css';
+	import '@fontsource/geist-sans/500.css';
+	import '@fontsource/geist-sans/600.css';
+	import '@fontsource/geist-sans/700.css';
+	import '@fontsource/geist-mono/400.css';
+	import '@fontsource/geist-mono/500.css';
+	import '@fontsource/geist-mono/600.css';
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.png';
 	import Header from '$lib/header.svelte';
+	import LiquidGlassFilter from '$lib/liquid-glass-filter.svelte';
 	import configJson from '$root/config.json' with { type: 'json' };
 	import Footer from '../lib/footer.svelte';
 	import { fetchCatalogPublicState, type SiteSettings } from '$lib';
@@ -29,15 +37,15 @@
 </svelte:head>
 
 <div class="flex h-full min-h-fit w-full flex-1 flex-col">
+	<LiquidGlassFilter />
 	<Header />
 	{#if siteSettings.bannerText}
-		<div
-			class="w-full px-4 py-2 text-center text-xs font-medium tracking-wide border-b"
+		<div class="site-banner mx-auto mt-3 w-[min(calc(100%-24px),1560px)] rounded-full border px-4 py-2 text-center text-xs font-medium tracking-wide backdrop-blur-xl"
 			style={siteSettings.bannerType === 'warning'
-				? 'background: rgba(240, 165, 0, 0.14); border-color: rgba(240, 165, 0, 0.35); color: #ffd166;'
+				? 'background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #fde68a;'
 				: siteSettings.bannerType === 'success'
-					? 'background: rgba(63, 185, 80, 0.14); border-color: rgba(63, 185, 80, 0.35); color: #8be29a;'
-					: 'background: rgba(65, 182, 251, 0.12); border-color: rgba(65, 182, 251, 0.32); color: #82d3ff;'}
+					? 'background: rgba(45, 212, 191, 0.12); border-color: rgba(45, 212, 191, 0.35); color: #99f6e4;'
+					: 'background: rgba(56, 189, 248, 0.11); border-color: rgba(56, 189, 248, 0.32); color: #bae6fd;'}
 		>
 			{siteSettings.bannerText}
 		</div>

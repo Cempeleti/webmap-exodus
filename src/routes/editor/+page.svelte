@@ -33,12 +33,13 @@
 <style>
 	.editor-container {
 		width: 100%;
-		height: calc(100dvh - 60px);
+		height: calc(100dvh - 80px);
 		min-height: 540px;
+		margin-top: 12px;
 		display: flex;
 		flex-direction: column;
-		background: #050810;
-		border-top: 1px solid rgba(65, 182, 251, 0.14);
+		background: #030816;
+		border-top: 1px solid rgba(147, 213, 255, 0.16);
 		overflow: hidden;
 	}
 
@@ -47,6 +48,6 @@
 		height: 100%;
 		border: none;
 		outline: none;
-		background: #050810;
+		background: #030816;
 	}
 </style>

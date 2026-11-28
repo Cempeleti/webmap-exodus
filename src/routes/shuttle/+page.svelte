@@ -329,7 +329,7 @@
 {#if isLoadingShared && !shuttle}
 	<div class="not-found-page">
 		<div class="not-found-inner">
-			<span class="not-found-title">⏳ Загрузка шаттла...</span>
+			<span class="not-found-title">Загрузка шаттла...</span>
 			<span class="not-found-sub">Получаем данные из общей галереи</span>
 		</div>
 	</div>
@@ -408,7 +408,10 @@
 						<div class="title-tags">
 							{#if shuttle.author}
 								<span class="author-badge">
-									<span class="author-icon" aria-hidden="true">👤</span>
+									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+										<circle cx="12" cy="7" r="4" />
+									</svg>
 									{shuttle.author}
 								</span>
 							{/if}
@@ -420,9 +423,10 @@
 										viewBox="0 0 24 24"
 										fill="none"
 										stroke="currentColor"
-										stroke-width="2.5"
+										stroke-width="2.2"
 										stroke-linecap="round"
 										stroke-linejoin="round"
+										aria-hidden="true"
 									>
 										<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
 										<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
@@ -432,7 +436,9 @@
 							{/if}
 							{#if shuttle.voucher}
 								<span class="voucher-badge-detail">
-									<span class="voucher-icon" aria-hidden="true">🎫</span>
+									<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+									</svg>
 									Только по ваучеру
 								</span>
 							{/if}
@@ -449,7 +455,10 @@
 
 					{#if shuttle.expiresAt}
 						<div class="expiration-banner">
-							<span class="exp-icon">⏳</span>
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="10" />
+								<polyline points="12 6 12 12 16 14" />
+							</svg>
 							<span
 								>Ссылка активна до: <strong>{formatExpiration(shuttle.expiresAt)}</strong> (хранится 3 дня)</span
 							>
@@ -479,7 +488,9 @@
 							{#if shuttle.voucher}
 								<div class="voucher-stat-wrap">
 									<span class="stat-value voucher-val">
-										<span class="voucher-icon" aria-hidden="true">🎫</span>
+										<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+										</svg>
 										По ваучеру
 									</span>
 									{#if shuttle.price > 0}
@@ -782,25 +793,32 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 8px 20px;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius);
-		color: var(--accent);
-		background: transparent;
+		padding: 8px 18px;
+		border: 1px solid rgba(147, 213, 255, 0.42);
+		border-radius: 9999px;
+		color: #e0f2fe;
+		background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(37, 99, 235, 0.22) 100%);
+		box-shadow: inset 0 1px 1px rgba(224, 242, 254, 0.3);
 		cursor: pointer;
 		font-family: var(--font-display);
-		font-size: 0.875rem;
+		font-size: 0.84rem;
 		font-weight: 600;
-		letter-spacing: 0.04em;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 		transition:
-			background 0.2s,
-			color 0.2s;
+			background 0.2s var(--ease-liquid),
+			color 0.2s var(--ease-liquid),
+			border-color 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
 	}
 
 	.edit-link:hover {
-		background: var(--accent-muted);
-		color: var(--text);
+		background: linear-gradient(180deg, rgba(56, 189, 248, 0.36) 0%, rgba(37, 99, 235, 0.34) 100%);
+		border-color: rgba(224, 242, 254, 0.65);
+		color: #ffffff;
+	}
+	.edit-link:active {
+		transform: scale(0.98);
 	}
 
 	.not-found-inner {
@@ -856,25 +874,32 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
-		padding: 7px 14px;
-		background: transparent;
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
+		padding: 7px 15px;
+		background: rgba(11, 34, 84, 0.42);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 9999px;
+		backdrop-filter: blur(14px) saturate(180%);
+		-webkit-backdrop-filter: blur(14px) saturate(180%);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.24);
 		color: var(--text-muted);
 		font-family: var(--font-display);
-		font-size: 0.875rem;
+		font-size: 0.84rem;
 		font-weight: 600;
 		cursor: pointer;
 		outline: none;
 		transition:
-			color 0.2s,
-			border-color 0.2s,
-			background 0.2s;
+			color 0.2s var(--ease-liquid),
+			border-color 0.2s var(--ease-liquid),
+			background 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
 	}
 	.back-btn:hover {
-		color: var(--accent);
-		border-color: var(--border);
-		background: var(--accent-muted);
+		color: #ffffff;
+		border-color: rgba(186, 230, 253, 0.5);
+		background: rgba(56, 189, 248, 0.22);
+	}
+	.back-btn:active {
+		transform: scale(0.98);
 	}
 
 	.breadcrumb {
@@ -883,8 +908,9 @@
 		gap: 8px;
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.04em;
 		color: var(--text-dim);
+		flex-wrap: wrap;
 	}
 	.bc-link {
 		color: var(--text-dim);
@@ -913,32 +939,36 @@
 		}
 	}
 
-	/* Info panel */
+	/* Info panel — Sapphire Liquid Glass Housing */
 	.info-panel {
 		display: flex;
 		flex-direction: column;
 		gap: 20px;
-		background: var(--bg-panel);
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius-xl);
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.11) 0%, rgba(56, 189, 248, 0.02) 24%, transparent 54%),
+			linear-gradient(180deg, rgba(10, 30, 74, 0.48) 0%, rgba(6, 18, 48, 0.6) 100%);
+		backdrop-filter: blur(22px) saturate(195%);
+		-webkit-backdrop-filter: blur(22px) saturate(195%);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 22px;
 		padding: 22px;
 		width: 100%;
 		box-shadow:
-			0 4px 30px rgba(0, 0, 0, 0.35),
-			0 0 0 1px color-mix(in srgb, var(--faction, var(--accent)) 10%, transparent);
+			0 26px 58px -16px rgba(2, 10, 32, 0.88),
+			inset 0 1px 1px rgba(224, 242, 254, 0.32),
+			inset 0 -1px 2px rgba(2, 10, 30, 0.55);
 		position: relative;
 		overflow: hidden;
 	}
-	/* top glow line in faction color */
 	.info-panel::before {
 		content: '';
 		position: absolute;
 		top: 0;
-		left: 15%;
-		right: 15%;
+		left: 14%;
+		right: 14%;
 		height: 1px;
-		background: linear-gradient(90deg, transparent, var(--faction, var(--accent)), transparent);
-		opacity: 0.45;
+		background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--faction, var(--accent)) 60%, #e0f2fe), transparent);
+		opacity: 0.72;
 	}
 
 	@media (min-width: 768px) {
@@ -1094,13 +1124,13 @@
 
 	.author-badge {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 		font-weight: 600;
-		padding: 4px 10px;
-		border-radius: var(--radius-sm);
-		background: rgba(168, 85, 247, 0.15);
-		color: #c084fc;
-		border: 1px solid rgba(168, 85, 247, 0.4);
+		padding: 3px 10px;
+		border-radius: 9999px;
+		background: rgba(255, 255, 255, 0.06);
+		color: #e2e8f0;
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
@@ -1110,15 +1140,15 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
-		margin-top: 10px;
+		margin-top: 8px;
 	}
 
 	.shuttle-tag-badge {
 		font-size: 0.72rem;
 		font-family: var(--font-mono);
-		color: #38bdf8;
+		color: #bae6fd;
 		background: rgba(56, 189, 248, 0.1);
-		border: 1px solid rgba(56, 189, 248, 0.3);
+		border: 1px solid rgba(56, 189, 248, 0.28);
 		border-radius: 9999px;
 		padding: 2px 10px;
 	}
@@ -1128,11 +1158,11 @@
 		align-items: center;
 		gap: 8px;
 		padding: 8px 14px;
-		border-radius: var(--radius-sm);
-		background: rgba(14, 165, 233, 0.08);
-		border: 1px solid rgba(14, 165, 233, 0.25);
+		border-radius: 14px;
+		background: rgba(56, 189, 248, 0.08);
+		border: 1px solid rgba(56, 189, 248, 0.24);
 		font-size: 0.8rem;
-		color: #93c5fd;
+		color: #bae6fd;
 	}
 
 	.share-action-btn,
@@ -1142,69 +1172,89 @@
 		justify-content: center;
 		gap: 6px;
 		padding: 8px 16px;
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius);
-		background: rgba(255, 255, 255, 0.03);
-		color: var(--text-muted);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 9999px;
+		background: rgba(14, 42, 100, 0.42);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2);
+		color: var(--text);
 		font-family: var(--font-display);
-		font-size: 0.875rem;
+		font-size: 0.84rem;
 		font-weight: 600;
-		letter-spacing: 0.04em;
+		letter-spacing: -0.01em;
 		text-decoration: none;
 		cursor: pointer;
 		outline: none;
 		transition:
-			background 0.2s,
-			color 0.2s,
-			border-color 0.2s;
+			background 0.2s var(--ease-liquid),
+			color 0.2s var(--ease-liquid),
+			border-color 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
 	}
 
 	.share-action-btn:hover,
 	.download-action-btn:hover {
-		background: rgba(14, 165, 233, 0.12);
-		border-color: rgba(14, 165, 233, 0.4);
-		color: #38bdf8;
+		background: rgba(56, 189, 248, 0.22);
+		border-color: rgba(186, 230, 253, 0.52);
+		color: #ffffff;
+	}
+	.share-action-btn:active,
+	.download-action-btn:active {
+		transform: scale(0.98);
 	}
 
-	/* Image panel */
+	/* Image panel — Sapphire Liquid Glass Stage */
 	.image-panel {
 		flex: 1;
-		min-height: 300px;
-		background: var(--bg-panel);
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius-xl);
+		min-height: 320px;
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, transparent 28%),
+			linear-gradient(180deg, rgba(10, 30, 74, 0.46) 0%, rgba(5, 16, 42, 0.62) 100%);
+		border: 1px solid rgba(147, 213, 255, 0.22);
+		border-radius: 22px;
 		overflow: hidden;
 		position: relative;
-		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+		box-shadow:
+			0 26px 58px -16px rgba(2, 10, 32, 0.88),
+			inset 0 1px 1px rgba(224, 242, 254, 0.3);
 	}
 
 	.image-viewer {
 		width: 100%;
 		height: 100%;
-		min-height: 320px;
+		min-height: 340px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(0, 0, 0, 0.3);
+		background:
+			radial-gradient(
+				circle at 50% 50%,
+				color-mix(in srgb, var(--faction, var(--accent)) 14%, rgba(56, 189, 248, 0.09)) 0%,
+				rgba(3, 10, 28, 0.86) 76%
+			);
 		cursor: zoom-in;
 		border: none;
 		outline: none;
-		padding: 24px;
+		padding: 28px;
 		position: relative;
-		transition: background 0.2s;
+		transition: background 0.2s var(--ease-liquid);
 	}
 	.image-viewer:hover {
-		background: rgba(0, 0, 0, 0.4);
+		background:
+			radial-gradient(
+				circle at 50% 50%,
+				color-mix(in srgb, var(--faction, var(--accent)) 18%, rgba(56, 189, 248, 0.13)) 0%,
+				rgba(3, 10, 28, 0.88) 76%
+			);
 	}
 
 	.shuttle-img {
 		max-width: 100%;
-		max-height: 60vh;
+		max-height: 62vh;
 		width: auto;
 		height: auto;
 		object-fit: contain;
-		transition: transform 0.3s ease;
-		filter: drop-shadow(0 0 30px rgba(65, 182, 251, 0.12));
+		transition: transform 0.3s var(--ease-liquid);
+		filter: drop-shadow(0 18px 36px rgba(2, 10, 30, 0.85));
 	}
 	.image-viewer:hover .shuttle-img {
 		transform: scale(1.02);
@@ -1219,16 +1269,17 @@
 		gap: 6px;
 		font-family: var(--font-mono);
 		font-size: 0.65rem;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--text-dim);
-		background: rgba(5, 8, 16, 0.75);
-		border: 1px solid var(--border-dim);
+		color: #e0f2fe;
+		background: rgba(11, 34, 84, 0.65);
+		border: 1px solid rgba(147, 213, 255, 0.28);
 		padding: 6px 12px;
-		border-radius: var(--radius-pill);
-		backdrop-filter: blur(8px);
+		border-radius: 9999px;
+		backdrop-filter: blur(14px) saturate(180%);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.26);
 		opacity: 0;
-		transition: opacity 0.25s;
+		transition: opacity 0.2s var(--ease-liquid);
 	}
 	.image-viewer:hover .zoom-hint {
 		opacity: 1;

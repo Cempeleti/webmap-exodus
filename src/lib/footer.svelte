@@ -23,9 +23,11 @@
 <style>
 	.footer {
 		width: 100%;
-		border-top: 1px solid var(--border-dim);
-		background: rgba(5, 8, 16, 0.9);
-		backdrop-filter: blur(8px);
+		border-top: 1px solid rgba(147, 213, 255, 0.15);
+		background: rgba(6, 18, 48, 0.46);
+		backdrop-filter: blur(22px) saturate(185%);
+		-webkit-backdrop-filter: blur(22px) saturate(185%);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.14);
 		margin-top: auto;
 	}
 
@@ -35,7 +37,7 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 12px;
-		padding: 14px 24px;
+		padding: 18px 24px;
 		max-width: 1600px;
 		margin: 0 auto;
 	}
@@ -43,43 +45,44 @@
 	.footer-left {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 3px;
 	}
 
 	.footer-brand {
 		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: 0.8rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--text-muted);
+		font-weight: 600;
+		font-size: 0.82rem;
+		letter-spacing: -0.01em;
+		color: var(--text);
 	}
 
 	.footer-desc {
-		font-size: 0.75rem;
+		font-size: 0.76rem;
 		color: var(--text-dim);
 	}
 
 	.footer-desc a {
 		color: var(--accent);
-		opacity: 0.8;
+		opacity: 0.85;
 	}
 	.footer-desc a:hover {
 		opacity: 1;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.footer-right {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: 2px;
+		gap: 3px;
 	}
 
 	.footer-credit {
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
 		color: var(--text-muted);
-		letter-spacing: 0.06em;
+		letter-spacing: 0.03em;
 	}
 
 	.footer-copy {

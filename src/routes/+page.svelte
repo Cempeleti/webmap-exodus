@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Filter from '$lib/filter.svelte';
+	import LiquidSelect, { type LiquidSelectOption } from '$lib/liquid-select.svelte';
 	import ShuttleView from '$lib/shuttle-view.svelte';
 	import {
 		defaultShuttleFilters,
@@ -105,6 +106,14 @@
 
 	const filteredShuttles = $derived(filterShuttles(shuttles, filters));
 
+	const sortOptions: LiquidSelectOption[] = [
+		{ value: 'default', label: 'По умолчанию' },
+		{ value: 'price-asc', label: 'Сначала дешевле' },
+		{ value: 'price-desc', label: 'Сначала дороже' },
+		{ value: 'name-asc', label: 'По названию (А-Я)' },
+		{ value: 'name-desc', label: 'По названию (Я-А)' }
+	];
+
 	function resetFilters() {
 		filters.name = defaultShuttleFilters.name;
 		filters.group = defaultShuttleFilters.group;
@@ -122,8 +131,8 @@
 	<!-- Sidebar -->
 	<aside class="sidebar-wrap">
 		<Filter
-			className="md:sticky md:top-[80px]"
-			{filters}
+			className="md:sticky md:top-[84px]"
+			bind:filters
 			shipyardOptions={shuttleConfig.shipyard}
 			hullOptions={shuttleConfig.hullClasses}
 			classOptions={roleOptions}
@@ -177,13 +186,15 @@
 			</div>
 			<div class="results-controls">
 				<label class="sort-label" for="catalog-sort">Сортировка:</label>
-				<select id="catalog-sort" class="sort-select" bind:value={filters.sortBy}>
-					<option value="default">По умолчанию</option>
-					<option value="price-asc">Сначала дешевле</option>
-					<option value="price-desc">Сначала дороже</option>
-					<option value="name-asc">По названию (А-Я)</option>
-					<option value="name-desc">По названию (Я-А)</option>
-				</select>
+				<LiquidSelect
+					id="catalog-sort"
+					variant="pill"
+					align="right"
+					ariaLabel="Сортировка"
+					options={sortOptions}
+					bind:value={filters.sortBy}
+					className="sort-select-wrap"
+				/>
 			</div>
 		</div>
 
@@ -199,12 +210,12 @@
 			<div class="empty-state">
 				<div class="empty-icon" aria-hidden="true">
 					<svg
-						width="48"
-						height="48"
+						width="44"
+						height="44"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="1"
+						stroke-width="1.25"
 						stroke-linecap="round"
 						stroke-linejoin="round"
 					>
@@ -213,7 +224,10 @@
 					</svg>
 				</div>
 				<span class="empty-title">Шаттлы не найдены</span>
-				<span class="empty-sub">Попробуйте изменить параметры поиска</span>
+				<span class="empty-sub">Попробуйте изменить параметры поиска или сбросить активные фильтры</span>
+				<button type="button" class="empty-reset-btn" onclick={resetFilters}>
+					Сбросить фильтры
+				</button>
 			</div>
 		{/if}
 	</main>
@@ -243,6 +257,8 @@
 	/* Sidebar */
 	.sidebar-wrap {
 		width: 100%;
+		position: relative;
+		z-index: 30;
 	}
 	@media (min-width: 768px) {
 		.sidebar-wrap {
@@ -283,31 +299,48 @@
 	.hull-chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		padding: 6px 12px;
-		border-radius: var(--radius-pill);
-		background: var(--bg-panel);
-		border: 1px solid var(--border-dim);
+		gap: 7px;
+		padding: 7px 13px;
+		border-radius: 9999px;
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.1) 0%, transparent 55%),
+			rgba(10, 30, 74, 0.42);
+		border: 1px solid rgba(147, 213, 255, 0.2);
+		backdrop-filter: blur(14px) saturate(180%);
+		-webkit-backdrop-filter: blur(14px) saturate(180%);
+		box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.22);
 		color: var(--text-muted);
 		font-family: var(--font-body);
 		font-size: 0.8rem;
 		white-space: nowrap;
 		cursor: pointer;
-		transition: all 0.2s ease;
+		transition:
+			border-color 0.2s var(--ease-liquid),
+			color 0.2s var(--ease-liquid),
+			background 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
 		user-select: none;
 	}
 
 	.hull-chip:hover {
-		border-color: var(--accent);
-		color: var(--text);
-		background: rgba(0, 229, 255, 0.05);
+		border-color: rgba(186, 230, 253, 0.42);
+		color: #ffffff;
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.16) 0%, transparent 60%),
+			rgba(20, 56, 128, 0.54);
+	}
+
+	.hull-chip:active {
+		transform: scale(0.97);
 	}
 
 	.hull-chip.active {
-		border-color: var(--accent);
-		background: rgba(0, 229, 255, 0.12);
-		color: var(--accent);
-		box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+		border-color: rgba(186, 230, 253, 0.58);
+		background: linear-gradient(180deg, rgba(56, 189, 248, 0.34) 0%, rgba(37, 99, 235, 0.3) 100%);
+		color: #ffffff;
+		box-shadow:
+			inset 0 1px 1px rgba(224, 242, 254, 0.44),
+			0 8px 22px -8px rgba(56, 189, 248, 0.52);
 	}
 
 	.chip-name {
@@ -316,29 +349,38 @@
 
 	.chip-count {
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		padding: 1px 6px;
-		border-radius: var(--radius-pill);
-		background: rgba(255, 255, 255, 0.06);
-		color: var(--text-dim);
+		font-size: 0.71rem;
+		padding: 1px 7px;
+		border-radius: 9999px;
+		background: rgba(56, 189, 248, 0.12);
+		color: var(--text-muted);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.hull-chip.active .chip-count {
-		background: rgba(0, 229, 255, 0.2);
-		color: var(--accent);
+		background: rgba(224, 242, 254, 0.22);
+		color: #ffffff;
 		font-weight: 600;
 	}
 
 	/* Results bar */
 	.results-bar {
+		position: relative;
+		z-index: 25;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		padding: 10px 16px;
-		background: var(--bg-panel);
-		border: 1px solid var(--border-dim);
-		border-radius: var(--radius-lg);
-		box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+		background:
+			linear-gradient(180deg, rgba(186, 230, 253, 0.08) 0%, transparent 50%),
+			rgba(9, 26, 66, 0.44);
+		backdrop-filter: blur(18px) saturate(185%);
+		-webkit-backdrop-filter: blur(18px) saturate(185%);
+		border: 1px solid rgba(147, 213, 255, 0.2);
+		border-radius: 18px;
+		box-shadow:
+			0 16px 38px -12px rgba(2, 10, 32, 0.8),
+			inset 0 1px 1px rgba(224, 242, 254, 0.26);
 	}
 
 	.results-info {
@@ -347,10 +389,11 @@
 		gap: 6px;
 		font-family: var(--font-mono);
 		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.results-count {
-		font-size: 1.1rem;
+		font-size: 1.08rem;
 		font-weight: 700;
 		color: var(--accent);
 		font-family: var(--font-display);
@@ -378,22 +421,14 @@
 	.sort-label {
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.04em;
 		color: var(--text-dim);
 		white-space: nowrap;
 	}
 
-	.sort-select {
-		font-family: var(--font-body);
-		font-size: 0.8rem;
-		color: var(--text);
-		background-color: rgba(8, 13, 26, 0.8);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		padding: 4px 28px 4px 8px;
-		width: auto;
-		min-width: 140px;
-		cursor: pointer;
+	:global(.sort-select-wrap) {
+		width: auto !important;
+		min-width: 175px;
 	}
 
 	@media (max-width: 639px) {
@@ -405,13 +440,15 @@
 		.results-controls {
 			justify-content: space-between;
 		}
-		.sort-select {
+		:global(.sort-select-wrap) {
 			flex: 1;
 		}
 	}
 
 	/* Grid */
 	.shuttle-grid {
+		position: relative;
+		z-index: 1;
 		display: grid;
 		grid-template-columns: 1fr;
 		gap: 14px;
@@ -419,19 +456,19 @@
 
 	@media (min-width: 640px) {
 		.shuttle-grid {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 
 	@media (min-width: 1100px) {
 		.shuttle-grid {
-			grid-template-columns: repeat(3, 1fr);
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 
 	@media (min-width: 1440px) {
 		.shuttle-grid {
-			grid-template-columns: repeat(4, 1fr);
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
 
@@ -444,23 +481,50 @@
 		gap: 12px;
 		padding: 64px 24px;
 		text-align: center;
+		border-radius: 22px;
+		background: rgba(9, 26, 66, 0.4);
+		border: 1px solid rgba(147, 213, 255, 0.18);
+		box-shadow: inset 0 1px 1px rgba(224, 242, 254, 0.2);
 	}
 
 	.empty-icon {
-		color: var(--text-dim);
-		opacity: 0.5;
+		color: var(--accent);
+		opacity: 0.65;
 	}
 
 	.empty-title {
 		font-family: var(--font-display);
-		font-size: 1.1rem;
+		font-size: 1.15rem;
 		font-weight: 600;
-		color: var(--text-muted);
-		letter-spacing: 0.02em;
+		color: var(--text);
+		letter-spacing: -0.015em;
 	}
 
 	.empty-sub {
 		font-size: 0.85rem;
-		color: var(--text-dim);
+		color: var(--text-muted);
+		max-width: 40ch;
+	}
+
+	.empty-reset-btn {
+		margin-top: 6px;
+		padding: 8px 18px;
+		border-radius: 9999px;
+		border: 1px solid rgba(56, 189, 248, 0.4);
+		background: rgba(56, 189, 248, 0.14);
+		color: #e0f2fe;
+		font-family: var(--font-display);
+		font-size: 0.82rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background 0.2s var(--ease-liquid),
+			transform 0.15s var(--ease-liquid);
+	}
+	.empty-reset-btn:hover {
+		background: rgba(56, 189, 248, 0.24);
+	}
+	.empty-reset-btn:active {
+		transform: scale(0.98);
 	}
 </style>
